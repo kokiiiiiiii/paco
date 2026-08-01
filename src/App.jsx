@@ -51,6 +51,8 @@ export default function App() {
   // 国追加モーダル
   const [showAddCountry, setShowAddCountry] = useState(false);
   const [newCountry, setNewCountry] = useState({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000 });
+  // 国削除確認モーダル（対象の国ID、未表示時はnull）
+  const [confirmDeleteCountryId, setConfirmDeleteCountryId] = useState(null);
 
   function toPaco(amount, countryId) {
     const c = countryMap[countryId];
@@ -189,13 +191,19 @@ export default function App() {
     setShowAddCountry(false);
   }
 
-  function handleDeleteCountry(countryId) {
+  function requestDeleteCountry(countryId) {
     if (records.some(r => r.countryId === countryId)) return; // 記録がある国は削除不可
-    if (!window.confirm("この国を削除しますか？")) return;
+    setConfirmDeleteCountryId(countryId);
+  }
+
+  function confirmDeleteCountry() {
+    const countryId = confirmDeleteCountryId;
+    if (!countryId) return;
     setCountries(prev => prev.filter(c => c.id !== countryId));
     setPacoCountryId(prev => prev !== countryId ? prev : (countries.find(c => c.id !== countryId)?.id ?? ""));
     setFilterCountry(prev => prev !== countryId ? prev : "全て");
     setEditingRateId(prev => prev !== countryId ? prev : null);
+    setConfirmDeleteCountryId(null);
   }
 
   return (
@@ -254,7 +262,9 @@ export default function App() {
             rateInput={rateInput} setRateInput={setRateInput} handleSaveRate={handleSaveRate}
             showAddCountry={showAddCountry} setShowAddCountry={setShowAddCountry}
             newCountry={newCountry} setNewCountry={setNewCountry} handleAddCountry={handleAddCountry}
-            handleDeleteCountry={handleDeleteCountry}
+            requestDeleteCountry={requestDeleteCountry}
+            confirmDeleteCountryId={confirmDeleteCountryId} setConfirmDeleteCountryId={setConfirmDeleteCountryId}
+            confirmDeleteCountry={confirmDeleteCountry}
             pacoCountry={pacoCountry} pacoSummary={pacoSummary} pacoCatSummary={pacoCatSummary} pacoRecords={pacoRecords}
           />
         )}

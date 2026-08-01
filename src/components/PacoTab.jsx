@@ -7,9 +7,10 @@ export function PacoTab({
   pacoCountryId, setPacoCountryId,
   editingRateId, setEditingRateId, rateInput, setRateInput, handleSaveRate,
   showAddCountry, setShowAddCountry, newCountry, setNewCountry, handleAddCountry,
-  handleDeleteCountry,
+  requestDeleteCountry, confirmDeleteCountryId, setConfirmDeleteCountryId, confirmDeleteCountry,
   pacoCountry, pacoSummary, pacoCatSummary, pacoRecords,
 }) {
+  const countryPendingDelete = countries.find(c => c.id === confirmDeleteCountryId);
   return (
     <div>
       {/* 国選択 + Pacoレート設定 */}
@@ -75,7 +76,7 @@ export function PacoTab({
                   <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
                     {isSelected && <span style={{ fontSize: 10, background: "#7c3aed", color: "#fff", borderRadius: 4, padding: "1px 6px" }}>選択中</span>}
                     <button
-                      onClick={e => { e.stopPropagation(); handleDeleteCountry(c.id); }}
+                      onClick={e => { e.stopPropagation(); requestDeleteCountry(c.id); }}
                       disabled={recCnt > 0}
                       title={recCnt > 0 ? "記録があるため削除できません" : "この国を削除"}
                       style={{
@@ -203,6 +204,23 @@ export function PacoTab({
             )}
           </div>
         </>
+      )}
+
+      {/* 国削除確認モーダル */}
+      {countryPendingDelete && (
+        <div
+          onClick={() => setConfirmDeleteCountryId(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 100 }}>
+          <div onClick={e => e.stopPropagation()}
+            style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, padding: 20, maxWidth: 320, width: "100%" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>国を削除しますか？</div>
+            <div style={{ fontSize: 13, color: "#a0a0c0", marginBottom: 18 }}>{countryPendingDelete.name} を削除します。この操作は元に戻せません。</div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button onClick={() => setConfirmDeleteCountryId(null)} style={{ background: "#2d2d4e", color: "#e2e2f0", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13 }}>キャンセル</button>
+              <button onClick={confirmDeleteCountry} style={{ background: "#ef4444", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>削除</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
