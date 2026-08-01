@@ -1,15 +1,35 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { CATEGORIES, DEFAULT_COUNTRIES, initialRecords } from "./constants.js";
 import { DashboardTab } from "./components/DashboardTab.jsx";
 import { RecordsTab } from "./components/RecordsTab.jsx";
 import { PacoTab } from "./components/PacoTab.jsx";
 
+const COUNTRIES_KEY = "paco-countries";
+const RECORDS_KEY = "paco-records";
+
+function loadFromStorage(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    return raw ? JSON.parse(raw) : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
 export default function App() {
   // 国マスタ（pacoRateは編集可能）
-  const [countries, setCountries] = useState(DEFAULT_COUNTRIES);
+  const [countries, setCountries] = useState(() => loadFromStorage(COUNTRIES_KEY, DEFAULT_COUNTRIES));
   const countryMap = useMemo(() => Object.fromEntries(countries.map(c => [c.id, c])), [countries]);
 
-  const [records, setRecords] = useState(initialRecords);
+  const [records, setRecords] = useState(() => loadFromStorage(RECORDS_KEY, initialRecords));
+
+  useEffect(() => {
+    localStorage.setItem(COUNTRIES_KEY, JSON.stringify(countries));
+  }, [countries]);
+
+  useEffect(() => {
+    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+  }, [records]);
   const [tab, setTab] = useState("dashboard");
   const [showForm, setShowForm] = useState(false);
   const [filterCountry, setFilterCountry] = useState("全て");
