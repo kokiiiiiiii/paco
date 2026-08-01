@@ -51,8 +51,8 @@ export default function App() {
   // 国追加モーダル
   const [showAddCountry, setShowAddCountry] = useState(false);
   const [newCountry, setNewCountry] = useState({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000 });
-  // 国削除確認モーダル（対象の国ID、未表示時はnull）
-  const [confirmDeleteCountryId, setConfirmDeleteCountryId] = useState(null);
+  // 国削除確認モーダル（{ id, blocked } 未表示時はnull。blockedは記録が残っていて削除できない場合true）
+  const [countryDeleteDialog, setCountryDeleteDialog] = useState(null);
 
   function toPaco(amount, countryId) {
     const c = countryMap[countryId];
@@ -192,18 +192,18 @@ export default function App() {
   }
 
   function requestDeleteCountry(countryId) {
-    if (records.some(r => r.countryId === countryId)) return; // 記録がある国は削除不可
-    setConfirmDeleteCountryId(countryId);
+    const blocked = records.some(r => r.countryId === countryId);
+    setCountryDeleteDialog({ id: countryId, blocked });
   }
 
   function confirmDeleteCountry() {
-    const countryId = confirmDeleteCountryId;
-    if (!countryId) return;
+    const countryId = countryDeleteDialog?.id;
+    if (!countryId || countryDeleteDialog.blocked) return;
     setCountries(prev => prev.filter(c => c.id !== countryId));
     setPacoCountryId(prev => prev !== countryId ? prev : (countries.find(c => c.id !== countryId)?.id ?? ""));
     setFilterCountry(prev => prev !== countryId ? prev : "全て");
     setEditingRateId(prev => prev !== countryId ? prev : null);
-    setConfirmDeleteCountryId(null);
+    setCountryDeleteDialog(null);
   }
 
   return (
@@ -263,7 +263,7 @@ export default function App() {
             showAddCountry={showAddCountry} setShowAddCountry={setShowAddCountry}
             newCountry={newCountry} setNewCountry={setNewCountry} handleAddCountry={handleAddCountry}
             requestDeleteCountry={requestDeleteCountry}
-            confirmDeleteCountryId={confirmDeleteCountryId} setConfirmDeleteCountryId={setConfirmDeleteCountryId}
+            countryDeleteDialog={countryDeleteDialog} setCountryDeleteDialog={setCountryDeleteDialog}
             confirmDeleteCountry={confirmDeleteCountry}
             pacoCountry={pacoCountry} pacoSummary={pacoSummary} pacoCatSummary={pacoCatSummary} pacoRecords={pacoRecords}
           />
