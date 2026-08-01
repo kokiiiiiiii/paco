@@ -189,6 +189,15 @@ export default function App() {
     setShowAddCountry(false);
   }
 
+  function handleDeleteCountry(countryId) {
+    if (records.some(r => r.countryId === countryId)) return; // 記録がある国は削除不可
+    if (!window.confirm("この国を削除しますか？")) return;
+    setCountries(prev => prev.filter(c => c.id !== countryId));
+    setPacoCountryId(prev => prev !== countryId ? prev : (countries.find(c => c.id !== countryId)?.id ?? ""));
+    setFilterCountry(prev => prev !== countryId ? prev : "全て");
+    setEditingRateId(prev => prev !== countryId ? prev : null);
+  }
+
   return (
     <div style={{ minHeight: "100vh", background: "#0d0d1a", color: "#e2e2f0", fontFamily: "'Hiragino Sans', 'Yu Gothic UI', sans-serif" }}>
       {/* Header */}
@@ -245,6 +254,7 @@ export default function App() {
             rateInput={rateInput} setRateInput={setRateInput} handleSaveRate={handleSaveRate}
             showAddCountry={showAddCountry} setShowAddCountry={setShowAddCountry}
             newCountry={newCountry} setNewCountry={setNewCountry} handleAddCountry={handleAddCountry}
+            handleDeleteCountry={handleDeleteCountry}
             pacoCountry={pacoCountry} pacoSummary={pacoSummary} pacoCatSummary={pacoCatSummary} pacoRecords={pacoRecords}
           />
         )}

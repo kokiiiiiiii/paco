@@ -7,6 +7,7 @@ export function PacoTab({
   pacoCountryId, setPacoCountryId,
   editingRateId, setEditingRateId, rateInput, setRateInput, handleSaveRate,
   showAddCountry, setShowAddCountry, newCountry, setNewCountry, handleAddCountry,
+  handleDeleteCountry,
   pacoCountry, pacoSummary, pacoCatSummary, pacoRecords,
 }) {
   return (
@@ -69,9 +70,20 @@ export function PacoTab({
             return (
               <div key={c.id} onClick={() => { if (!isEditing) setPacoCountryId(c.id); }}
                 style={{ background: isSelected ? "#1e0a4e" : "#0d0d1a", border: `1px solid ${isSelected ? "#7c3aed" : "#2d2d4e"}`, borderRadius: 10, padding: "12px 14px", flex: 1, minWidth: 150, cursor: "pointer", transition: "all 0.15s" }}>
-                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6 }}>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 6, gap: 6 }}>
                   <span style={{ fontSize: 13, fontWeight: 600, color: isSelected ? "#a78bfa" : "#e2e2f0" }}>{c.name}</span>
-                  {isSelected && <span style={{ fontSize: 10, background: "#7c3aed", color: "#fff", borderRadius: 4, padding: "1px 6px" }}>選択中</span>}
+                  <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+                    {isSelected && <span style={{ fontSize: 10, background: "#7c3aed", color: "#fff", borderRadius: 4, padding: "1px 6px" }}>選択中</span>}
+                    <button
+                      onClick={e => { e.stopPropagation(); handleDeleteCountry(c.id); }}
+                      disabled={recCnt > 0}
+                      title={recCnt > 0 ? "記録があるため削除できません" : "この国を削除"}
+                      style={{
+                        background: "transparent", border: "none", borderRadius: 5, padding: "2px 4px",
+                        cursor: recCnt > 0 ? "not-allowed" : "pointer", fontSize: 12,
+                        color: recCnt > 0 ? "#3a3a54" : "#6b6b8a",
+                      }}>🗑️</button>
+                  </div>
                 </div>
                 <div style={{ fontSize: 11, color: "#6b6b8a", marginBottom: 8 }}>{c.currencySymbol} {c.currencyCode} · {recCnt}件</div>
                 <div style={{ fontSize: 11, color: "#6b6b8a", marginBottom: 4 }}>1 Paco =</div>
