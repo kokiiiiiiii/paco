@@ -1,4 +1,4 @@
-const CACHE_NAME = 'paco-cache-v1';
+const CACHE_NAME = 'paco-cache-__BUILD_ID__';
 const CORE_ASSETS = [
     './',
     './index.html',
