@@ -24,15 +24,10 @@ function computeCospa(m, countryMap) {
   return { costJPY, total, index };
 }
 
-// 40点を基準に、費用7,500/15,000/30,000円が閾値になるよう設定
-// （例: 40点・15,000円ちょうど → 指数2.67 → コスパ良好の上限）
-const REF_SCORE = 40;
-const GOD_MAX_COST = 7500;
-const GOOD_MAX_COST = 15000;
-const NORMAL_MAX_COST = 30000;
-const GOD_THRESHOLD = (REF_SCORE / GOD_MAX_COST) * 1000;     // ≈5.33
-const GOOD_THRESHOLD = (REF_SCORE / GOOD_MAX_COST) * 1000;   // ≈2.67
-const NORMAL_THRESHOLD = (REF_SCORE / NORMAL_MAX_COST) * 1000; // ≈1.33
+// 50点・10,000円 → 神コスパ、40点・15,000円ちょうど → コスパ良好の上限、という基準
+const GOD_THRESHOLD = (50 / 10000) * 1000;   // = 5.0
+const GOOD_THRESHOLD = (40 / 15000) * 1000;  // ≈2.67
+const NORMAL_THRESHOLD = GOOD_THRESHOLD / 2; // ≈1.33
 
 function cospaLevel(index) {
   if (index === null) return { label: "無料！", color: "#10b981" };
