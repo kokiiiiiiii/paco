@@ -1,4 +1,7 @@
 import { useState, useMemo, useEffect } from "react";
+import { doc, getDoc, setDoc } from "firebase/firestore";
+import { signOut } from "firebase/auth";
+import { db, auth } from "./firebase.js";
 import { CATEGORIES, DEFAULT_COUNTRIES, initialRecords } from "./constants.js";
 import { DashboardTab } from "./components/DashboardTab.jsx";
 import { RecordsTab } from "./components/RecordsTab.jsx";
@@ -16,20 +19,43 @@ function loadFromStorage(key, fallback) {
   }
 }
 
-export default function App() {
+export default function App({ user }) {
+  const uid = user.uid;
+
   // 国マスタ（pacoRateは編集可能）
   const [countries, setCountries] = useState(() => loadFromStorage(COUNTRIES_KEY, DEFAULT_COUNTRIES));
   const countryMap = useMemo(() => Object.fromEntries(countries.map(c => [c.id, c])), [countries]);
 
   const [records, setRecords] = useState(() => loadFromStorage(RECORDS_KEY, initialRecords));
 
+  // Firestore: 初回ログイン時はローカルの既存データをクラウドへ引き継ぎ、
+  // 2回目以降はクラウドのデータを正として読み込む
+  const [loaded, setLoaded] = useState(false);
   useEffect(() => {
-    localStorage.setItem(COUNTRIES_KEY, JSON.stringify(countries));
-  }, [countries]);
+    let cancelled = false;
+    setLoaded(false);
+    (async () => {
+      const ref = doc(db, "users", uid);
+      const snap = await getDoc(ref);
+      if (cancelled) return;
+      if (snap.exists()) {
+        const data = snap.data();
+        setCountries(data.countries ?? DEFAULT_COUNTRIES);
+        setRecords(data.records ?? []);
+      } else {
+        await setDoc(ref, { countries, records });
+      }
+      if (!cancelled) setLoaded(true);
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [uid]);
 
   useEffect(() => {
-    localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
-  }, [records]);
+    if (!loaded) return;
+    setDoc(doc(db, "users", uid), { countries, records }).catch(() => {});
+  }, [uid, loaded, countries, records]);
+
   const [tab, setTab] = useState("dashboard");
   const [showForm, setShowForm] = useState(false);
   const [filterCountry, setFilterCountry] = useState("全て");
@@ -211,10 +237,16 @@ export default function App() {
       {/* Header */}
       <div style={{ background: "linear-gradient(135deg, #1a0a3e 0%, #0d0d1a 100%)", borderBottom: "1px solid #1e1e3a", padding: "12px 16px", display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{ fontSize: 20 }}>🎰</span>
-        <div>
+        <div style={{ flex: 1 }}>
           <div style={{ fontSize: 17, fontWeight: 700 }}>勝負帳</div>
           <div style={{ color: "#6b6b8a", fontSize: 11 }}>ギャンブル成績管理</div>
         </div>
+        {user.photoURL && (
+          <img src={user.photoURL} alt="" style={{ width: 28, height: 28, borderRadius: "50%" }} referrerPolicy="no-referrer" />
+        )}
+        <button onClick={() => signOut(auth)} style={{ background: "transparent", border: "1px solid #2d2d4e", borderRadius: 6, color: "#6b6b8a", fontSize: 11, padding: "5px 8px", cursor: "pointer" }}>
+          ログアウト
+        </button>
       </div>
 
       {/* Tab bar */}
