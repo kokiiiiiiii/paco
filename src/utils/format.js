@@ -11,3 +11,14 @@ export function fmtPaco(n, showSign = true) {
   const sign = showSign ? (n >= 0 ? "+" : "-") : (n < 0 ? "-" : "");
   return `${sign}${Math.abs(n).toFixed(2)} P`;
 }
+
+export function fmtJPY(n) {
+  return `¥${Math.round(n).toLocaleString("ja-JP")}`;
+}
+
+export function fmtRate(n) {
+  if (n === 0) return "0";
+  const abs = Math.abs(n);
+  const digits = abs < 0.01 ? 4 : abs < 1 ? 3 : 2;
+  return n.toLocaleString("ja-JP", { maximumFractionDigits: digits });
+}

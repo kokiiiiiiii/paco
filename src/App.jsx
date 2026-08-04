@@ -2,13 +2,15 @@ import { useState, useMemo, useEffect } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { db, auth } from "./firebase.js";
-import { CATEGORIES, DEFAULT_COUNTRIES, initialRecords } from "./constants.js";
+import { CATEGORIES, DEFAULT_COUNTRIES, initialRecords, initialMemories } from "./constants.js";
 import { DashboardTab } from "./components/DashboardTab.jsx";
 import { RecordsTab } from "./components/RecordsTab.jsx";
 import { PacoTab } from "./components/PacoTab.jsx";
+import { MemoriesTab } from "./components/MemoriesTab.jsx";
 
 const COUNTRIES_KEY = "paco-countries";
 const RECORDS_KEY = "paco-records";
+const MEMORIES_KEY = "paco-memories";
 
 function loadFromStorage(key, fallback) {
   try {
@@ -27,6 +29,7 @@ export default function App({ user }) {
   const countryMap = useMemo(() => Object.fromEntries(countries.map(c => [c.id, c])), [countries]);
 
   const [records, setRecords] = useState(() => loadFromStorage(RECORDS_KEY, initialRecords));
+  const [memories, setMemories] = useState(() => loadFromStorage(MEMORIES_KEY, initialMemories));
 
   // Firestore: 初回ログイン時はローカルの既存データをクラウドへ引き継ぎ、
   // 2回目以降はクラウドのデータを正として読み込む
@@ -42,8 +45,9 @@ export default function App({ user }) {
         const data = snap.data();
         setCountries(data.countries ?? DEFAULT_COUNTRIES);
         setRecords(data.records ?? []);
+        setMemories(data.memories ?? initialMemories);
       } else {
-        await setDoc(ref, { countries, records });
+        await setDoc(ref, { countries, records, memories });
       }
       if (!cancelled) setLoaded(true);
     })();
@@ -53,8 +57,8 @@ export default function App({ user }) {
 
   useEffect(() => {
     if (!loaded) return;
-    setDoc(doc(db, "users", uid), { countries, records }).catch(() => {});
-  }, [uid, loaded, countries, records]);
+    setDoc(doc(db, "users", uid), { countries, records, memories }).catch(() => {});
+  }, [uid, loaded, countries, records, memories]);
 
   const [tab, setTab] = useState("dashboard");
   const [showForm, setShowForm] = useState(false);
@@ -76,7 +80,7 @@ export default function App({ user }) {
 
   // 国追加モーダル
   const [showAddCountry, setShowAddCountry] = useState(false);
-  const [newCountry, setNewCountry] = useState({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000 });
+  const [newCountry, setNewCountry] = useState({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000, jpyRate: 1 });
   // 国削除確認モーダル（{ id, blocked } 未表示時はnull。blockedは記録が残っていて削除できない場合true）
   const [countryDeleteDialog, setCountryDeleteDialog] = useState(null);
 
@@ -212,8 +216,8 @@ export default function App({ user }) {
   function handleAddCountry() {
     if (!newCountry.id || !newCountry.name || !newCountry.currencyCode || !newCountry.currencySymbol) return;
     if (countryMap[newCountry.id]) return; // duplicate
-    setCountries(prev => [...prev, { ...newCountry, pacoRate: parseFloat(newCountry.pacoRate) || 1000, decimals: parseInt(newCountry.decimals) || 0 }]);
-    setNewCountry({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000 });
+    setCountries(prev => [...prev, { ...newCountry, pacoRate: parseFloat(newCountry.pacoRate) || 1000, decimals: parseInt(newCountry.decimals) || 0, jpyRate: parseFloat(newCountry.jpyRate) || 1 }]);
+    setNewCountry({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000, jpyRate: 1 });
     setShowAddCountry(false);
   }
 
@@ -251,7 +255,7 @@ export default function App({ user }) {
 
       {/* Tab bar */}
       <div style={{ background: "#111128", borderBottom: "1px solid #1e1e3a", display: "flex" }}>
-        {[["dashboard", "📊 ダッシュボード"], ["records", "📋 記録帳"], ["paco", "🪙 Paco換算表"]].map(([t, label]) => (
+        {[["dashboard", "📊 ダッシュボード"], ["records", "📋 記録帳"], ["paco", "🪙 Paco換算表"], ["memories", "📔 思い出"]].map(([t, label]) => (
           <button key={t} onClick={() => setTab(t)} style={{
             flex: 1, padding: "11px 4px", background: "transparent", border: "none",
             borderBottom: tab === t ? "2px solid #7c3aed" : "2px solid transparent",
@@ -298,6 +302,14 @@ export default function App({ user }) {
             countryDeleteDialog={countryDeleteDialog} setCountryDeleteDialog={setCountryDeleteDialog}
             confirmDeleteCountry={confirmDeleteCountry}
             pacoCountry={pacoCountry} pacoSummary={pacoSummary} pacoCatSummary={pacoCatSummary} pacoRecords={pacoRecords}
+          />
+        )}
+
+        {/* ===== MEMORIES ===== */}
+        {tab === "memories" && (
+          <MemoriesTab
+            countries={countries} countryMap={countryMap} setCountries={setCountries}
+            memories={memories} setMemories={setMemories}
           />
         )}
       </div>

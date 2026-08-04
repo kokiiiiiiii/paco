@@ -5,12 +5,24 @@ export const CATEGORY_COLORS = {
 };
 
 // 国マスタ: 国ごとに通貨とデフォルトPacoレートを持つ
+// jpyRate: 現地通貨1単位あたりの円換算レート（思い出タブのコスパ計算に使用、編集可能）
 export const DEFAULT_COUNTRIES = [
-  { id: "JP", name: "🇯🇵 日本",       currencyCode: "JPY", currencySymbol: "¥",  decimals: 0, pacoRate: 7000    },
-  { id: "PH", name: "🇵🇭 フィリピン", currencyCode: "PHP", currencySymbol: "₱",  decimals: 2, pacoRate: 2800   },
-  { id: "VN", name: "🇻🇳 ベトナム",   currencyCode: "VND", currencySymbol: "₫",  decimals: 0, pacoRate: 1250000 },
-  { id: "US", name: "🇺🇸 アメリカ",   currencyCode: "USD", currencySymbol: "$",  decimals: 2, pacoRate: 50     },
+  { id: "JP", name: "🇯🇵 日本",       currencyCode: "JPY", currencySymbol: "¥",  decimals: 0, pacoRate: 7000,    jpyRate: 1       },
+  { id: "PH", name: "🇵🇭 フィリピン", currencyCode: "PHP", currencySymbol: "₱",  decimals: 2, pacoRate: 2800,    jpyRate: 2.7     },
+  { id: "VN", name: "🇻🇳 ベトナム",   currencyCode: "VND", currencySymbol: "₫",  decimals: 0, pacoRate: 1250000, jpyRate: 0.0061  },
+  { id: "US", name: "🇺🇸 アメリカ",   currencyCode: "USD", currencySymbol: "$",  decimals: 2, pacoRate: 50,      jpyRate: 155     },
 ];
+
+// 思い出タブ: 体験を採点する5項目
+export const MEMORY_CRITERIA = [
+  { key: "weather",     label: "天気",   emoji: "☀️" },
+  { key: "smell",       label: "匂い",   emoji: "👃" },
+  { key: "food",        label: "飯",     emoji: "🍜" },
+  { key: "atmosphere",  label: "雰囲気", emoji: "🌆" },
+  { key: "people",      label: "人",     emoji: "🤝" },
+];
+
+export const initialMemories = [];
 
 export const initialRecords = [
   { id: 1, date: "2025-06-01", category: "競馬",        countryId: "JP", bet: 5000,  win: 12000, memo: "東京競馬場 日本ダービー" },
