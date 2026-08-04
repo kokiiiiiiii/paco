@@ -83,6 +83,8 @@ export default function App({ user }) {
   const [newCountry, setNewCountry] = useState({ id: "", name: "", currencyCode: "", currencySymbol: "", decimals: 0, pacoRate: 1000, jpyRate: 1 });
   // 国削除確認モーダル（{ id, blocked } 未表示時はnull。blockedは記録が残っていて削除できない場合true）
   const [countryDeleteDialog, setCountryDeleteDialog] = useState(null);
+  // ログアウト確認モーダル
+  const [showLogoutDialog, setShowLogoutDialog] = useState(false);
 
   function toPaco(amount, countryId) {
     const c = countryMap[countryId];
@@ -246,12 +248,26 @@ export default function App({ user }) {
           <div style={{ color: "#6b6b8a", fontSize: 11 }}>ギャンブル成績管理</div>
         </div>
         {user.photoURL && (
-          <img src={user.photoURL} alt="" style={{ width: 28, height: 28, borderRadius: "50%" }} referrerPolicy="no-referrer" />
+          <img src={user.photoURL} alt="" onClick={() => setShowLogoutDialog(true)}
+            style={{ width: 28, height: 28, borderRadius: "50%", cursor: "pointer" }} referrerPolicy="no-referrer" />
         )}
-        <button onClick={() => signOut(auth)} style={{ background: "transparent", border: "1px solid #2d2d4e", borderRadius: 6, color: "#6b6b8a", fontSize: 11, padding: "5px 8px", cursor: "pointer" }}>
-          ログアウト
-        </button>
       </div>
+
+      {/* ログアウト確認モーダル */}
+      {showLogoutDialog && (
+        <div
+          onClick={() => setShowLogoutDialog(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 100 }}>
+          <div onClick={e => e.stopPropagation()}
+            style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, padding: 20, maxWidth: 320, width: "100%" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>ログアウトしますか？</div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button onClick={() => setShowLogoutDialog(false)} style={{ background: "#2d2d4e", color: "#e2e2f0", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13 }}>キャンセル</button>
+              <button onClick={() => { setShowLogoutDialog(false); signOut(auth); }} style={{ background: "#ef4444", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>ログアウト</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Tab bar */}
       <div style={{ background: "#111128", borderBottom: "1px solid #1e1e3a", display: "flex" }}>
