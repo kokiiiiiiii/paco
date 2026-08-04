@@ -24,10 +24,10 @@ function computeCospa(m, countryMap) {
   return { costJPY, total, index };
 }
 
-// 50点・10,000円 → 神パコスパ、40点・15,000円ちょうど → パコスパ良好の上限、という基準
-const GOD_THRESHOLD = (50 / 10000) * 1000;   // = 5.0
-const GOOD_THRESHOLD = (40 / 15000) * 1000;  // ≈2.67
-const NORMAL_THRESHOLD = GOOD_THRESHOLD / 2; // ≈1.33
+// パコスパ指数(合計点÷円換算費用×1000)による判定基準
+const GOD_THRESHOLD = 7;    // 7以上 → 神パコスパ
+const GOOD_THRESHOLD = 5;   // 5〜7未満 → パコスパ良好
+const NORMAL_THRESHOLD = 3; // 3〜5未満 → 普通、3未満 → パコスパ微妙
 
 function cospaLevel(index) {
   if (index === null) return { label: "無料！", color: "#10b981" };
