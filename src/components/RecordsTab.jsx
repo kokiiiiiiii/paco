@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { CATEGORIES, CATEGORY_COLORS } from "../constants.js";
 import { fmtMoney } from "../utils/format.js";
 import { inputStyle } from "../styles.js";
@@ -10,6 +11,13 @@ export function RecordsTab({
   filterCat, setFilterCat, filteredRecords, sortKey, sortDir, handleSort,
   handleEdit, handleDelete,
 }) {
+  const [deletePendingId, setDeletePendingId] = useState(null);
+
+  function confirmDelete() {
+    handleDelete(deletePendingId);
+    setDeletePendingId(null);
+  }
+
   return (
     <div>
       <div style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, marginBottom: 14, overflow: "hidden" }}>
@@ -127,7 +135,7 @@ export function RecordsTab({
                     <td style={{ padding: "10px 11px", whiteSpace: "nowrap" }}>
                       <div style={{ display: "flex", gap: 5, justifyContent: "flex-end" }}>
                         <button onClick={() => handleEdit(r)} style={{ background: "#2d2d4e", border: "none", color: "#a0a0c0", borderRadius: 6, padding: "5px 9px", cursor: "pointer", fontSize: 11 }}>編集</button>
-                        <button onClick={() => handleDelete(r.id)} style={{ background: "#3a1a1a", border: "none", color: "#ef4444", borderRadius: 6, padding: "5px 9px", cursor: "pointer", fontSize: 11 }}>削除</button>
+                        <button onClick={() => setDeletePendingId(r.id)} style={{ background: "#3a1a1a", border: "none", color: "#ef4444", borderRadius: 6, padding: "5px 9px", cursor: "pointer", fontSize: 11 }}>削除</button>
                       </div>
                     </td>
                   </tr>
@@ -137,6 +145,23 @@ export function RecordsTab({
           </table>
         )}
       </div>
+
+      {/* 記録削除確認モーダル */}
+      {deletePendingId !== null && (
+        <div
+          onClick={() => setDeletePendingId(null)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 100 }}>
+          <div onClick={e => e.stopPropagation()}
+            style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, padding: 20, maxWidth: 320, width: "100%" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>記録を削除しますか？</div>
+            <div style={{ fontSize: 13, color: "#a0a0c0", marginBottom: 18 }}>この操作は元に戻せません。</div>
+            <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+              <button onClick={() => setDeletePendingId(null)} style={{ background: "#2d2d4e", color: "#e2e2f0", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13 }}>キャンセル</button>
+              <button onClick={confirmDelete} style={{ background: "#ef4444", color: "#fff", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13, fontWeight: 600 }}>削除</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
