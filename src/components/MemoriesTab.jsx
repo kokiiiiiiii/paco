@@ -45,6 +45,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
   const [editingRateId, setEditingRateId] = useState(null);
   const [rateInput, setRateInput] = useState("");
   const [costError, setCostError] = useState(false);
+  const [showCostErrorDialog, setShowCostErrorDialog] = useState(false);
 
   const list = useMemo(() => {
     const l = filterCountry === "全て" ? memories : memories.filter(m => m.countryId === filterCountry);
@@ -71,6 +72,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
     const cost = parseFloat(form.cost);
     if (form.cost === "" || isNaN(cost) || cost < 0) {
       setCostError(true);
+      setShowCostErrorDialog(true);
       return;
     }
     const payload = { ...form, cost };
@@ -258,6 +260,22 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
             </div>
           );
         })
+      )}
+
+      {/* 費用未入力エラーモーダル */}
+      {showCostErrorDialog && (
+        <div
+          onClick={() => setShowCostErrorDialog(false)}
+          style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.6)", display: "flex", alignItems: "center", justifyContent: "center", padding: 20, zIndex: 100 }}>
+          <div onClick={e => e.stopPropagation()}
+            style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, padding: 20, maxWidth: 320, width: "100%" }}>
+            <div style={{ fontSize: 15, fontWeight: 700, marginBottom: 10 }}>費用が未入力です</div>
+            <div style={{ fontSize: 13, color: "#a0a0c0", marginBottom: 18 }}>パコスパ指数を計算するため、費用を入力してください。</div>
+            <div style={{ display: "flex", justifyContent: "flex-end" }}>
+              <button onClick={() => setShowCostErrorDialog(false)} style={{ background: "#2d2d4e", color: "#e2e2f0", border: "none", borderRadius: 8, padding: "8px 16px", cursor: "pointer", fontSize: 13 }}>閉じる</button>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   );
