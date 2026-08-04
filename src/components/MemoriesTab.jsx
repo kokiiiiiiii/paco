@@ -209,7 +209,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
           <StatCard label="記録数" value={`${summary.count}件`} />
           <StatCard label="総費用 (円換算)" value={fmtJPY(summary.totalSpentJPY)} />
-          <StatCard label="平均パコスパ指数" value={summary.avgIndex !== null ? summary.avgIndex.toFixed(1) : "-"} color="#a78bfa" sub="合計点÷円換算費用×1000" />
+          <StatCard label="平均パコスパ指数" value={summary.avgIndex !== null ? summary.avgIndex.toFixed(2) : "-"} color="#a78bfa" sub="合計点÷円換算費用×1000" />
         </div>
       )}
 
@@ -230,7 +230,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <div style={{ textAlign: "right" }}>
                     <div style={{ fontSize: 10, color: "#6b6b8a" }}>パコスパ指数</div>
-                    <div style={{ fontSize: 18, fontWeight: 800, color: level.color }}>{index === null ? "∞" : index.toFixed(1)}</div>
+                    <div style={{ fontSize: 18, fontWeight: 800, color: level.color }}>{index === null ? "∞" : index.toFixed(2)}</div>
                   </div>
                   <span style={{ background: level.color + "22", color: level.color, borderRadius: 6, padding: "3px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{level.label}</span>
                 </div>
