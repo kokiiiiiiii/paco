@@ -24,17 +24,17 @@ function computeCospa(m, countryMap) {
   return { costJPY, total, index };
 }
 
-// 50点・10,000円 → 神コスパ、40点・15,000円ちょうど → コスパ良好の上限、という基準
+// 50点・10,000円 → 神パコスパ、40点・15,000円ちょうど → パコスパ良好の上限、という基準
 const GOD_THRESHOLD = (50 / 10000) * 1000;   // = 5.0
 const GOOD_THRESHOLD = (40 / 15000) * 1000;  // ≈2.67
 const NORMAL_THRESHOLD = GOOD_THRESHOLD / 2; // ≈1.33
 
 function cospaLevel(index) {
   if (index === null) return { label: "無料！", color: "#10b981" };
-  if (index >= GOD_THRESHOLD) return { label: "神コスパ", color: "#10b981" };
-  if (index >= GOOD_THRESHOLD) return { label: "コスパ良好", color: "#7c3aed" };
+  if (index >= GOD_THRESHOLD) return { label: "神パコスパ", color: "#10b981" };
+  if (index >= GOOD_THRESHOLD) return { label: "パコスパ良好", color: "#7c3aed" };
   if (index >= NORMAL_THRESHOLD) return { label: "普通", color: "#f59e0b" };
-  return { label: "コスパ微妙", color: "#ef4444" };
+  return { label: "パコスパ微妙", color: "#ef4444" };
 }
 
 export function MemoriesTab({ countries, countryMap, setCountries, memories, setMemories }) {
@@ -103,7 +103,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
     <div>
       {/* 円換算レート */}
       <div style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, padding: 14, marginBottom: 14 }}>
-        <div style={{ fontSize: 12, color: "#6b6b8a", marginBottom: 10 }}>💴 円換算レート（コスパ計算に使用・編集可）</div>
+        <div style={{ fontSize: 12, color: "#6b6b8a", marginBottom: 10 }}>💴 円換算レート（パコスパ計算に使用・編集可）</div>
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
           {countries.map(c => {
             const isEditing = editingRateId === c.id;
@@ -134,7 +134,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
         <button onClick={() => { setShowForm(!showForm); resetForm(); }}
           style={{ width: "100%", padding: "13px 16px", background: "transparent", border: "none", color: "#e2e2f0", cursor: "pointer", textAlign: "left", fontSize: 14, fontWeight: 600, display: "flex", alignItems: "center", gap: 8 }}>
           <span style={{ display: "inline-flex", alignItems: "center", justifyContent: "center", width: 22, height: 22, borderRadius: "50%", background: "#7c3aed", fontSize: 15 }}>+</span>
-          {editId !== null ? "思い出を編集" : "新しい思い出を追加"}
+          {editId !== null ? "思ひでを編集" : "新しい思ひでを追加"}
         </button>
         {showForm && (
           <div style={{ padding: "0 16px 16px", display: "flex", flexDirection: "column", gap: 11 }}>
@@ -199,12 +199,12 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 14 }}>
           <StatCard label="記録数" value={`${summary.count}件`} />
           <StatCard label="総費用 (円換算)" value={fmtJPY(summary.totalSpentJPY)} />
-          <StatCard label="平均コスパ指数" value={summary.avgIndex !== null ? summary.avgIndex.toFixed(1) : "-"} color="#a78bfa" sub="合計点÷円換算費用×1000" />
+          <StatCard label="平均パコスパ指数" value={summary.avgIndex !== null ? summary.avgIndex.toFixed(1) : "-"} color="#a78bfa" sub="合計点÷円換算費用×1000" />
         </div>
       )}
 
       {list.length === 0 ? (
-        <div style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, textAlign: "center", color: "#6b6b8a", padding: 40 }}>まだ思い出がありません</div>
+        <div style={{ background: "#1a1a2e", border: "1px solid #2d2d4e", borderRadius: 12, textAlign: "center", color: "#6b6b8a", padding: 40 }}>まだ思ひでがありません</div>
       ) : (
         list.map(m => {
           const country = countryMap[m.countryId];
@@ -219,7 +219,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
                 </div>
                 <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
                   <div style={{ textAlign: "right" }}>
-                    <div style={{ fontSize: 10, color: "#6b6b8a" }}>コスパ指数</div>
+                    <div style={{ fontSize: 10, color: "#6b6b8a" }}>パコスパ指数</div>
                     <div style={{ fontSize: 18, fontWeight: 800, color: level.color }}>{index === null ? "∞" : index.toFixed(1)}</div>
                   </div>
                   <span style={{ background: level.color + "22", color: level.color, borderRadius: 6, padding: "3px 8px", fontSize: 11, fontWeight: 600, whiteSpace: "nowrap" }}>{level.label}</span>

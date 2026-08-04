@@ -5,7 +5,7 @@ export const CATEGORY_COLORS = {
 };
 
 // 国マスタ: 国ごとに通貨とデフォルトPacoレートを持つ
-// jpyRate: 現地通貨1単位あたりの円換算レート（思い出タブのコスパ計算に使用、編集可能）
+// jpyRate: 現地通貨1単位あたりの円換算レート（思ひでタブのパコスパ計算に使用、編集可能）
 export const DEFAULT_COUNTRIES = [
   { id: "JP", name: "🇯🇵 日本",       currencyCode: "JPY", currencySymbol: "¥",  decimals: 0, pacoRate: 7000,    jpyRate: 1       },
   { id: "PH", name: "🇵🇭 フィリピン", currencyCode: "PHP", currencySymbol: "₱",  decimals: 2, pacoRate: 2800,    jpyRate: 2.7     },
@@ -13,7 +13,7 @@ export const DEFAULT_COUNTRIES = [
   { id: "US", name: "🇺🇸 アメリカ",   currencyCode: "USD", currencySymbol: "$",  decimals: 2, pacoRate: 50,      jpyRate: 155     },
 ];
 
-// 思い出タブ: 体験を採点する5項目
+// 思ひでタブ: 体験を採点する5項目
 export const MEMORY_CRITERIA = [
   { key: "weather",     label: "天気",   emoji: "☀️" },
   { key: "smell",       label: "匂い",   emoji: "👃" },

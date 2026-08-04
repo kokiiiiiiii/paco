@@ -255,7 +255,7 @@ export default function App({ user }) {
 
       {/* Tab bar */}
       <div style={{ background: "#111128", borderBottom: "1px solid #1e1e3a", display: "flex" }}>
-        {[["dashboard", "📊 ダッシュボード"], ["records", "📋 記録帳"], ["paco", "🪙 Paco換算表"], ["memories", "📔 思い出"]].map(([t, label]) => (
+        {[["dashboard", "📊 ダッシュボード"], ["records", "📋 記録帳"], ["paco", "🪙 Paco換算表"], ["memories", "📔 思ひで"]].map(([t, label]) => (
           <button key={t} onClick={() => setTab(t)} style={{
             flex: 1, padding: "11px 4px", background: "transparent", border: "none",
             borderBottom: tab === t ? "2px solid #7c3aed" : "2px solid transparent",
