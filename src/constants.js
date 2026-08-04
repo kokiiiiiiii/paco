@@ -15,11 +15,11 @@ export const DEFAULT_COUNTRIES = [
 
 // 思ひでタブ: 体験を採点する5項目
 export const MEMORY_CRITERIA = [
-  { key: "weather",     label: "天気",   emoji: "☀️" },
-  { key: "smell",       label: "匂い",   emoji: "👃" },
-  { key: "food",        label: "飯",     emoji: "🍜" },
-  { key: "atmosphere",  label: "雰囲気", emoji: "🌆" },
-  { key: "people",      label: "人",     emoji: "🤝" },
+  { key: "face",     label: "顔",   emoji: "👸" },
+  { key: "body",       label: "スタイル",   emoji: "💃" },
+  { key: "Friendliness",        label: "愛想",     emoji: "😊" },
+  { key: "Sex quality",  label: "パコの質", emoji: "💥" },
+  { key: "environment",      label: "パコ環境",     emoji: "🏨" },
 ];
 
 export const initialMemories = [];
