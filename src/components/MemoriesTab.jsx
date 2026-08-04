@@ -44,6 +44,7 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
   const [form, setForm] = useState(() => emptyForm(countries[0]?.id ?? ""));
   const [editingRateId, setEditingRateId] = useState(null);
   const [rateInput, setRateInput] = useState("");
+  const [costError, setCostError] = useState(false);
 
   const list = useMemo(() => {
     const l = filterCountry === "全て" ? memories : memories.filter(m => m.countryId === filterCountry);
@@ -62,12 +63,16 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
   function resetForm() {
     setForm(emptyForm(filterCountry !== "全て" ? filterCountry : (countries[0]?.id ?? "")));
     setEditId(null);
+    setCostError(false);
   }
 
   function handleSubmit() {
-    if (!form.date || !form.countryId || form.cost === "") return;
+    if (!form.date || !form.countryId) return;
     const cost = parseFloat(form.cost);
-    if (isNaN(cost) || cost < 0) return;
+    if (form.cost === "" || isNaN(cost) || cost < 0) {
+      setCostError(true);
+      return;
+    }
     const payload = { ...form, cost };
     if (editId !== null) {
       setMemories(prev => prev.map(m => (m.id === editId ? { ...m, ...payload } : m)));
@@ -156,9 +161,12 @@ export function MemoriesTab({ countries, countryMap, setCountries, memories, set
             </div>
             <div style={{ maxWidth: 220 }}>
               <div style={{ fontSize: 12, color: "#6b6b8a", marginBottom: 5 }}>
-                費用 ({countryMap[form.countryId]?.currencyCode})
+                費用 ({countryMap[form.countryId]?.currencyCode}) <span style={{ color: "#ef4444" }}>*</span>
               </div>
-              <input type="number" placeholder="例: 500" value={form.cost} onChange={e => setForm(f => ({ ...f, cost: e.target.value }))} style={inputStyle} />
+              <input type="number" required placeholder="例: 500" value={form.cost}
+                onChange={e => { setForm(f => ({ ...f, cost: e.target.value })); setCostError(false); }}
+                style={{ ...inputStyle, ...(costError ? { border: "1px solid #ef4444" } : {}) }} />
+              {costError && <div style={{ fontSize: 11, color: "#ef4444", marginTop: 4 }}>費用を入力してください</div>}
             </div>
 
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
